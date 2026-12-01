@@ -25,6 +25,7 @@ export const ensureCoreSchema = () => {
       invoice_date TEXT NOT NULL, customer_name TEXT NOT NULL, customer_urdu_title TEXT DEFAULT '', salesman_name TEXT DEFAULT '',
       customer_phone TEXT DEFAULT '', customer_address TEXT DEFAULT '', gross_amount REAL NOT NULL DEFAULT 0,
       percent_discount_amount REAL NOT NULL DEFAULT 0, rupee_discount_amount REAL NOT NULL DEFAULT 0,
+      invoice_discount_type TEXT NOT NULL DEFAULT '', invoice_discount_value REAL NOT NULL DEFAULT 0, invoice_discount_amount REAL NOT NULL DEFAULT 0,
       total_discount_amount REAL NOT NULL DEFAULT 0, net_amount REAL NOT NULL DEFAULT 0, sales_return_amount REAL NOT NULL DEFAULT 0,
       received_amount REAL NOT NULL DEFAULT 0, balance_amount REAL NOT NULL DEFAULT 0, return_amount REAL NOT NULL DEFAULT 0,
       customer_balance_before REAL NOT NULL DEFAULT 0, customer_balance_after REAL NOT NULL DEFAULT 0,
@@ -58,6 +59,7 @@ export const ensureCoreSchema = () => {
   [
     ["customer_urdu_title", "TEXT DEFAULT ''"], ["salesman_name", "TEXT DEFAULT ''"],
     ["gross_amount", "REAL NOT NULL DEFAULT 0"], ["percent_discount_amount", "REAL NOT NULL DEFAULT 0"],
+    ["invoice_discount_type", "TEXT NOT NULL DEFAULT ''"], ["invoice_discount_value", "REAL NOT NULL DEFAULT 0"], ["invoice_discount_amount", "REAL NOT NULL DEFAULT 0"],
     ["rupee_discount_amount", "REAL NOT NULL DEFAULT 0"], ["total_discount_amount", "REAL NOT NULL DEFAULT 0"],
     ["net_amount", "REAL NOT NULL DEFAULT 0"], ["sales_return_amount", "REAL NOT NULL DEFAULT 0"],
     ["received_amount", "REAL NOT NULL DEFAULT 0"], ["balance_amount", "REAL NOT NULL DEFAULT 0"],
