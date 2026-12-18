@@ -6,5 +6,6 @@ export function createBalanceEntryRouter(requireAuth) {
   router.use(requireAuth);
   router.get("/balance-entries", BalanceEntryController.list);
   router.post("/balance-entries", BalanceEntryController.create);
+  router.delete("/balance-entries/:id", BalanceEntryController.delete);
   return router;
 }

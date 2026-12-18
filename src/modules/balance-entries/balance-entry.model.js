@@ -22,6 +22,9 @@ export const getBalanceEntry = (businessId, id) =>
 export const hasOpeningBalanceEntry = (businessId, entityType, entityId) =>
   Boolean(db.prepare("SELECT id FROM balance_entries WHERE business_id=? AND entity_type=? AND entity_id=? AND entry_type='opening'").get(businessId, entityType, entityId));
 
+export const deleteBalanceEntry = (businessId, id) =>
+  db.prepare("DELETE FROM balance_entries WHERE business_id=? AND id=?").run(businessId, id);
+
 export const insertBalanceEntry = (entry) => {
   const result = db.prepare(`INSERT INTO balance_entries
     (business_id,created_by,entity_type,entity_id,entry_type,entry_date,direction,amount,reference,description,notes,created_at,updated_at)

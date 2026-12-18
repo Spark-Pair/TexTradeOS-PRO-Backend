@@ -1,7 +1,7 @@
 import { db } from "../../db/connection.js";
 import { getBankAccount } from "../bank-accounts/bank-account.model.js";
 import { getParty } from "../parties/party.model.js";
-import { getBalanceEntry, hasOpeningBalanceEntry, insertBalanceEntry, listBalanceEntries } from "./balance-entry.model.js";
+import { deleteBalanceEntry as deleteBalanceEntryRecord, getBalanceEntry, hasOpeningBalanceEntry, insertBalanceEntry, listBalanceEntries } from "./balance-entry.model.js";
 
 const text = (value) => String(value ?? "").trim();
 const entityTypes = new Set(["customer", "supplier", "bank_account"]);
@@ -31,6 +31,14 @@ const getEntity = (businessId, type, id) => {
 };
 
 export const listBalanceEntryDtos = (businessId) => listBalanceEntries(businessId).map(dto);
+
+export const deleteBalanceEntry = (businessId, id) => {
+  const entryId = Number(id);
+  if (!Number.isSafeInteger(entryId) || entryId <= 0) throw fail(400, "Invalid balance entry");
+  if (!getBalanceEntry(businessId, entryId)) throw fail(404, "Balance entry not found");
+  deleteBalanceEntryRecord(businessId, entryId);
+  return { success: true };
+};
 
 export const createBalanceEntry = (businessId, userId, payload = {}) => {
   const entityType = text(payload.entity_type).toLowerCase();
