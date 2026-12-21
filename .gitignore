@@ -7,6 +7,9 @@ dist/
 license/
 update-request.json
 update-state.json
+backup-schedule.json
+backup-drive.json
+backup-*.json.tmp
 artifacts/
 launcher-commands/
 launcher-results/

@@ -1,6 +1,9 @@
 import "dotenv/config";
 import app from "./app.js";
 import { env } from "./config/environment.js";
+import { startBackupScheduler } from "./services/backup-scheduler.js";
+
+startBackupScheduler();
 
 const server = app.listen(env.port, env.host, () => {
   console.log(`TexTradeOS PRO Backend running on ${env.host}:${env.port}`);

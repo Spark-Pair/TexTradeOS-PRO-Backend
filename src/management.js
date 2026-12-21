@@ -9,6 +9,8 @@ const dataDirectory = path.dirname(path.resolve(process.env.DATABASE_PATH || "./
 const commandDirectory = path.join(dataDirectory, "launcher-commands");
 const resultDirectory = path.join(dataDirectory, "launcher-results");
 const backupDirectory = path.resolve(process.env.BACKUP_PATH || "./backups");
+const backupSchedulePath = path.join(dataDirectory, "backup-schedule.json");
+const driveConfigPath = path.join(dataDirectory, "backup-drive.json");
 const restoreUploadDirectory = path.join(dataDirectory, "restore-uploads");
 const managementSecret = String(process.env.MANAGEMENT_SECRET || "");
 const databasePath = path.resolve(process.env.DATABASE_PATH || "./textradeos.sqlite");
@@ -62,6 +64,103 @@ export const listBackups = () => {
   } catch {
     return [];
   }
+};
+
+const defaultBackupSchedule = () => ({
+  enabled: false,
+  frequency: "daily",
+  intervalDays: 1,
+  time: "02:00",
+  weekday: 1,
+  monthDay: 1,
+  retentionCount: 10,
+  lastScheduledKey: "",
+  lastRunAt: null,
+  lastState: "never",
+  lastMessage: "",
+  lastBackup: "",
+  activeCommandId: "",
+});
+
+export const readBackupSchedule = () => {
+  try {
+    const saved = JSON.parse(fs.readFileSync(backupSchedulePath, "utf8"));
+    return { ...defaultBackupSchedule(), ...saved };
+  } catch {
+    return defaultBackupSchedule();
+  }
+};
+
+export const writeBackupSchedule = (schedule) => {
+  fs.mkdirSync(dataDirectory, { recursive: true });
+  const temporary = `${backupSchedulePath}.tmp`;
+  fs.writeFileSync(temporary, `${JSON.stringify(schedule, null, 2)}\n`, { mode: 0o600 });
+  fs.renameSync(temporary, backupSchedulePath);
+  return schedule;
+};
+
+export const pruneBackups = (retentionCount) => {
+  const keep = Math.max(1, Math.min(10, Number(retentionCount) || 10));
+  const backups = listBackups();
+  for (const backup of backups.slice(keep)) {
+    fs.rmSync(path.join(backupDirectory, backup.name), { force: true });
+  }
+};
+
+const backupSecretKey = () => crypto.createHash("sha256")
+  .update(String(process.env.MANAGEMENT_SECRET || process.env.JWT_SECRET || "textradeos-local-backup-settings"))
+  .digest();
+const encryptBackupSecret = (value) => {
+  if (!value) return "";
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", backupSecretKey(), iv);
+  const ciphertext = Buffer.concat([cipher.update(String(value), "utf8"), cipher.final()]);
+  return [iv, cipher.getAuthTag(), ciphertext].map((part) => part.toString("base64url")).join(".");
+};
+const decryptBackupSecret = (value) => {
+  if (!value) return "";
+  try {
+    const [ivText, tagText, dataText] = String(value).split(".");
+    const decipher = crypto.createDecipheriv("aes-256-gcm", backupSecretKey(), Buffer.from(ivText, "base64url"));
+    decipher.setAuthTag(Buffer.from(tagText, "base64url"));
+    return Buffer.concat([decipher.update(Buffer.from(dataText, "base64url")), decipher.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+};
+
+const readRawDriveConfig = () => {
+  try { return JSON.parse(fs.readFileSync(driveConfigPath, "utf8")); } catch { return {}; }
+};
+export const readBackupDriveConfig = () => {
+  const saved = readRawDriveConfig();
+  return {
+    enabled: Boolean(saved.enabled),
+    folderId: String(saved.folderId || ""),
+    clientId: decryptBackupSecret(saved.clientId),
+    clientSecret: decryptBackupSecret(saved.clientSecret),
+    refreshToken: decryptBackupSecret(saved.refreshToken),
+    lastUploadedAt: saved.lastUploadedAt || null,
+    lastUploadedFile: String(saved.lastUploadedFile || ""),
+    lastError: String(saved.lastError || ""),
+  };
+};
+export const writeBackupDriveConfig = (config) => {
+  fs.mkdirSync(dataDirectory, { recursive: true });
+  const temporary = `${driveConfigPath}.tmp`;
+  const payload = {
+    enabled: Boolean(config.enabled),
+    folderId: String(config.folderId || "").trim(),
+    clientId: encryptBackupSecret(config.clientId),
+    clientSecret: encryptBackupSecret(config.clientSecret),
+    refreshToken: encryptBackupSecret(config.refreshToken),
+    lastUploadedAt: config.lastUploadedAt || null,
+    lastUploadedFile: String(config.lastUploadedFile || ""),
+    lastError: String(config.lastError || ""),
+  };
+  fs.writeFileSync(temporary, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600 });
+  fs.renameSync(temporary, driveConfigPath);
+  return readBackupDriveConfig();
 };
 
 export const submitSystemCommand = (type, payload = {}) => {

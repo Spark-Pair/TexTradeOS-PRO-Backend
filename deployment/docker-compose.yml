@@ -20,7 +20,7 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN}
     volumes:
       - ${TEXTRADEOS_HOME}/data:/data
-      - ${TEXTRADEOS_HOME}/backups:/backups:ro
+      - ${TEXTRADEOS_HOME}/backups:/backups
       - ${TEXTRADEOS_HOME}/license:/license:ro
     networks:
       - textradeos

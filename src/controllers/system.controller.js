@@ -9,6 +9,29 @@ export const SystemController = {
     }
   },
 
+  updateBackupSchedule(req, res) {
+    try {
+      res.json(SystemService.updateBackupSchedule(req.body));
+    } catch (error) {
+      res.status(error.status || 500).json({ message: error.message });
+    }
+  },
+
+  updateBackupDrive(req, res) {
+    try { res.json(SystemService.updateBackupDrive(req.body)); }
+    catch (error) { res.status(error.status || 500).json({ message: error.message }); }
+  },
+
+  async verifyBackupDrive(req, res) {
+    try { res.json(await SystemService.verifyBackupDrive()); }
+    catch (error) { res.status(error.status || 502).json({ message: error.message }); }
+  },
+
+  async uploadBackupToDrive(req, res) {
+    try { res.json(await SystemService.uploadBackupToDrive(req.params.name)); }
+    catch (error) { res.status(error.status || 502).json({ message: error.message }); }
+  },
+
   diagnostics(req, res) {
     res.setHeader("Content-Disposition", "attachment; filename=TexTradeOS-PRO-Diagnostics.json");
     res.json(SystemService.diagnostics());
